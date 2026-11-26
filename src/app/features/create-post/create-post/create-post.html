@@ -1,0 +1,432 @@
+<div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="rounded-lg border border-slate-300 bg-white p-6 shadow-xs sm:p-8">
+    <div class="mb-6 border-b border-slate-200 pb-4">
+      <h1 class="text-2xl font-bold text-slate-900">
+        {{ editingId() ? 'Edit Listing' : 'Create New Post' }}
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Complete the property details below and preview your listing before publishing.
+      </p>
+    </div>
+
+    @if (submitted() && postForm.invalid) {
+      <div role="alert" class="mb-6 rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        Please complete all required fields highlighted below before previewing your post.
+      </div>
+    }
+
+    <form [formGroup]="postForm" (ngSubmit)="onPreviewSubmit()" novalidate class="space-y-6">
+      <!-- 1. Choose your Apartment/Building -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Choose your Apartment/Building</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="property-type" class="block text-xs font-semibold text-slate-700 mb-1">
+              Choose your Apartment/Building <span class="text-rose-600">*</span>
+            </label>
+            <select
+              id="property-type"
+              formControlName="propertyType"
+              class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            >
+              <option value="">Select an option</option>
+              @for (type of propertyTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+            @if ((postForm.controls.propertyType.touched || submitted()) && postForm.controls.propertyType.invalid) {
+              <p class="mt-1 text-xs text-rose-600">Please select a property type.</p>
+            }
+          </div>
+
+          <div>
+            <label for="building-name" class="block text-xs font-semibold text-slate-700 mb-1">
+              Enter the name of your Building/Apartment <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="building-name"
+              type="text"
+              formControlName="buildingName"
+              placeholder="e.g., Skyline Crest Residences"
+              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+            @if ((postForm.controls.buildingName.touched || submitted()) && postForm.controls.buildingName.invalid) {
+              <p class="mt-1 text-xs text-rose-600">Building or apartment name is required (min 2 chars).</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Is this a shared property? -->
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-slate-900">
+          Is this a shared property? <span class="text-rose-600 text-sm">*</span>
+        </h2>
+        <div class="flex flex-col gap-2">
+          <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+            <input type="radio" formControlName="isShared" [value]="true" class="h-4 w-4 text-indigo-600" />
+            <span>Yes</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+            <input type="radio" formControlName="isShared" [value]="false" class="h-4 w-4 text-indigo-600" />
+            <span>No</span>
+          </label>
+        </div>
+        @if ((postForm.controls.isShared.touched || submitted()) && postForm.controls.isShared.invalid) {
+          <p class="text-xs text-rose-600">Please indicate whether this property is shared.</p>
+        }
+      </section>
+
+      <!-- 3. Property Location -->
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-slate-900">Property Location</h2>
+        <div>
+          <label for="street-address" class="block text-xs font-semibold text-slate-700 mb-1">
+            Street Address <span class="text-rose-600">*</span>
+          </label>
+          <input
+            id="street-address"
+            type="text"
+            formControlName="streetAddress"
+            placeholder="Enter street address"
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+          @if ((postForm.controls.streetAddress.touched || submitted()) && postForm.controls.streetAddress.invalid) {
+            <p class="mt-1 text-xs text-rose-600">Please enter a valid street address (min 5 chars).</p>
+          }
+        </div>
+      </section>
+
+      <!-- 4. Property Details -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Property Details</h2>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div class="space-y-3">
+            <div>
+              <label for="square-feet" class="block text-xs font-semibold text-slate-700 mb-1">
+                Square Feet <span class="text-rose-600">*</span>
+              </label>
+              <input
+                id="square-feet"
+                type="number"
+                min="100"
+                formControlName="squareFeet"
+                placeholder="Enter area in square feet"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              @if ((postForm.controls.squareFeet.touched || submitted()) && postForm.controls.squareFeet.invalid) {
+                <p class="mt-1 text-xs text-rose-600">Enter a valid area (minimum 100 sq ft).</p>
+              }
+            </div>
+
+            <div>
+              <label for="number-of-beds" class="block text-xs font-semibold text-slate-700 mb-1">
+                Number of Beds <span class="text-rose-600">*</span>
+              </label>
+              <input
+                id="number-of-beds"
+                type="number"
+                min="1"
+                max="20"
+                formControlName="numberOfBeds"
+                placeholder="e.g., 2"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+              @if ((postForm.controls.numberOfBeds.touched || submitted()) && postForm.controls.numberOfBeds.invalid) {
+                <p class="mt-1 text-xs text-rose-600">Enter number of bedrooms (1 to 20).</p>
+              }
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold text-slate-700">
+              Stay / Lease type <span class="text-rose-600">*</span>
+            </span>
+            <div class="flex flex-col gap-2">
+              @for (lease of leaseTypes; track lease) {
+                <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+                  <input type="radio" formControlName="leaseType" [value]="lease" class="h-4 w-4 text-indigo-600" />
+                  <span>{{ lease }}</span>
+                </label>
+              }
+            </div>
+            @if ((postForm.controls.leaseType.touched || submitted()) && postForm.controls.leaseType.invalid) {
+              <p class="text-xs text-rose-600">Please select a stay/lease type.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Expected Rent -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Expected Rent</h2>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div>
+            <label for="expected-rent" class="block text-xs font-semibold text-slate-700 mb-1">
+              Expected Rent <span class="text-rose-600">*</span>
+            </label>
+            <div class="flex rounded-md border border-slate-300 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 overflow-hidden">
+              <span class="inline-flex items-center bg-slate-100 px-3 text-sm font-semibold text-slate-700 border-r border-slate-300">
+                $
+              </span>
+              <input
+                id="expected-rent"
+                type="number"
+                min="50"
+                formControlName="expectedRent"
+                placeholder="Enter expected rent"
+                class="w-full px-3 py-2 text-sm text-slate-900 focus:outline-none"
+              />
+            </div>
+            @if ((postForm.controls.expectedRent.touched || submitted()) && postForm.controls.expectedRent.invalid) {
+              <p class="mt-1 text-xs text-rose-600">Enter a valid expected rent (minimum $50).</p>
+            }
+          </div>
+
+          <div class="space-y-3">
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer">
+              <input type="checkbox" formControlName="negotiable" class="h-4 w-4 rounded text-indigo-600" />
+              <span>Negotiable</span>
+            </label>
+
+            <div class="space-y-1.5">
+              <span class="block text-xs font-semibold text-slate-700">Price Mode</span>
+              <div class="flex flex-col gap-2">
+                @for (mode of priceModes; track mode) {
+                  <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+                    <input type="radio" formControlName="priceMode" [value]="mode" class="h-4 w-4 text-indigo-600" />
+                    <span>{{ mode }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Is the room/apartment furnished? -->
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-slate-900">
+          Is the room/apartment furnished? <span class="text-rose-600 text-sm">*</span>
+        </h2>
+        <div class="flex flex-col gap-2">
+          <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+            <input type="radio" formControlName="isFurnished" [value]="true" class="h-4 w-4 text-indigo-600" />
+            <span>Yes</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+            <input type="radio" formControlName="isFurnished" [value]="false" class="h-4 w-4 text-indigo-600" />
+            <span>No</span>
+          </label>
+        </div>
+        @if ((postForm.controls.isFurnished.touched || submitted()) && postForm.controls.isFurnished.invalid) {
+          <p class="text-xs text-rose-600">Please specify whether the property is furnished.</p>
+        }
+      </section>
+
+      <!-- 7. Vegetarian Preference -->
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-slate-900">Vegetarian Preference</h2>
+        <div class="flex flex-col gap-2">
+          @for (pref of vegetarianPreferences; track pref) {
+            <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+              <input
+                type="radio"
+                formControlName="vegetarianPreference"
+                [value]="pref"
+                class="h-4 w-4 text-indigo-600"
+              />
+              <span>{{ pref }}</span>
+            </label>
+          }
+        </div>
+      </section>
+
+      <!-- 8. Amenities included (exact 3-column grid with 12 options) -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Amenities included</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          @for (col of amenityColumns; track $index) {
+            <div class="flex flex-col gap-2.5">
+              @for (amenity of col; track amenity) {
+                <label class="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    [checked]="isAmenityChecked(amenity)"
+                    (change)="toggleAmenity(amenity)"
+                    class="h-4 w-4 rounded text-indigo-600"
+                  />
+                  <span>{{ amenity }}</span>
+                </label>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- 9. Contact Details & Photos -->
+      <section class="space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Contact Details &amp; Photos</h2>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="contact-email" class="block text-xs font-semibold text-slate-700 mb-1">
+              Contact Email <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="contact-email"
+              type="email"
+              formControlName="contactEmail"
+              placeholder="landlord@example.com"
+              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+            @if ((postForm.controls.contactEmail.touched || submitted()) && postForm.controls.contactEmail.invalid) {
+              <p class="mt-1 text-xs text-rose-600">Please enter a valid contact email.</p>
+            }
+          </div>
+
+          <div>
+            <label for="contact-phone" class="block text-xs font-semibold text-slate-700 mb-1">
+              Contact Phone <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="contact-phone"
+              type="tel"
+              formControlName="contactPhone"
+              placeholder="+1 (555) 123-4567"
+              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+            @if ((postForm.controls.contactPhone.touched || submitted()) && postForm.controls.contactPhone.invalid) {
+              <p class="mt-1 text-xs text-rose-600">Please enter a valid phone number (7–20 digits).</p>
+            }
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-700">
+              Property Photos (minimum 3 URLs or uploads) <span class="text-rose-600">*</span>
+            </span>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                (click)="fillSamplePhotos()"
+                class="cursor-pointer rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Use Sample Photos
+              </button>
+              <button
+                type="button"
+                (click)="addPhotoField()"
+                class="cursor-pointer rounded border border-indigo-600 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+              >
+                + Add Photo
+              </button>
+            </div>
+          </div>
+
+          <div formArrayName="photos" class="space-y-3">
+            @for (ctrl of photoControls; track $index) {
+              <div class="flex flex-col gap-2 rounded-md border border-slate-200 p-3 sm:flex-row sm:items-center">
+                <div class="flex-1 space-y-1">
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="url"
+                      [formControlName]="$index"
+                      [placeholder]="'Photo ' + ($index + 1) + ' URL (https://...)'"
+                      class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    />
+                    <label
+                      class="cursor-pointer shrink-0 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      Upload
+                      <input
+                        type="file"
+                        accept="image/*"
+                        class="hidden"
+                        (change)="onFileSelected($event, $index)"
+                      />
+                    </label>
+                    @if (photoControls.length > 3) {
+                      <button
+                        type="button"
+                        (click)="removePhotoField($index)"
+                        class="cursor-pointer rounded border border-rose-200 px-2 py-1 text-xs text-rose-600 hover:bg-rose-50"
+                      >
+                        Remove
+                      </button>
+                    }
+                  </div>
+                  @if ((ctrl.touched || submitted()) && ctrl.invalid) {
+                    <p class="text-xs text-rose-600">Photo {{ $index + 1 }} is required.</p>
+                  }
+                </div>
+
+                @if (ctrl.value) {
+                  <img
+                    [src]="ctrl.value"
+                    [alt]="'Preview ' + ($index + 1)"
+                    (error)="onImageError($event)"
+                    class="h-14 w-20 shrink-0 rounded border border-slate-200 object-cover"
+                  />
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Description -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Description</h2>
+        <div>
+          <label for="ad-title" class="block text-xs font-semibold text-slate-700 mb-1">
+            Title <span class="text-rose-600">*</span>
+          </label>
+          <input
+            id="ad-title"
+            type="text"
+            formControlName="title"
+            placeholder="Enter your AD title"
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+          @if ((postForm.controls.title.touched || submitted()) && postForm.controls.title.invalid) {
+            <p class="mt-1 text-xs text-rose-600">AD title is required (5–120 characters).</p>
+          }
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="ad-description" class="block text-xs font-semibold text-slate-700">
+              Description <span class="text-rose-600">*</span>
+            </label>
+            <span class="text-xs text-slate-500">{{ descriptionLength }} / 1400</span>
+          </div>
+          <textarea
+            id="ad-description"
+            rows="4"
+            maxlength="1400"
+            formControlName="description"
+            placeholder="Enter a detailed description within 1400 characters"
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          ></textarea>
+          @if ((postForm.controls.description.touched || submitted()) && postForm.controls.description.invalid) {
+            <p class="mt-1 text-xs text-rose-600">
+              Description is required (20 to 1400 characters).
+            </p>
+          }
+        </div>
+      </section>
+
+      <!-- 11. Action Button -->
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-6">
+        <button
+          type="submit"
+          class="cursor-pointer rounded-md border border-indigo-600 bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+        >
+          Preview Post
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,149 @@
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+  @if (auth.currentUser(); as user) {
+    <!-- User Header -->
+    <section class="flex flex-col gap-4 rounded-lg border border-slate-300 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">{{ user.name }}</h1>
+        <p class="text-sm text-slate-600">{{ user.email }}</p>
+      </div>
+      <a
+        routerLink="/create"
+        class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+      >
+        + Create New Listing
+      </a>
+    </section>
+
+    <!-- My Posted Listings -->
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">
+        My Posted Listings ({{ listingService.currentUserListings().length }})
+      </h2>
+
+      @if (listingService.currentUserListings().length > 0) {
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          @for (apt of listingService.currentUserListings(); track apt.id) {
+            <article class="flex flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xs">
+              <img
+                [src]="apt.photos[0]"
+                [alt]="apt.title"
+                (error)="onImageError($event)"
+                class="h-44 w-full object-cover"
+              />
+              <div class="flex flex-1 flex-col p-4 space-y-2">
+                <h3 class="text-base font-bold text-slate-900 line-clamp-1">{{ apt.title }}</h3>
+                <p class="text-xs text-slate-500">{{ apt.streetAddress }}</p>
+                <p class="text-sm font-semibold text-indigo-700">
+                  {{ apt.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo
+                </p>
+                <div class="mt-auto flex flex-wrap gap-2 pt-3 border-t border-slate-200">
+                  <a
+                    [routerLink]="['/listings', apt.id]"
+                    class="flex-1 rounded border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-center text-xs font-medium text-white hover:bg-slate-800"
+                  >
+                    View
+                  </a>
+                  <a
+                    [routerLink]="['/edit', apt.id]"
+                    class="flex-1 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-center text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Edit
+                  </a>
+                  <button
+                    type="button"
+                    (click)="deleteListing(apt.id)"
+                    class="cursor-pointer flex-1 rounded border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          You haven't posted any listings yet.
+        </div>
+      }
+    </section>
+
+    <!-- My Favorite Listings -->
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">
+        My Favorites ({{ listingService.currentUserFavorites().length }})
+      </h2>
+
+      @if (listingService.currentUserFavorites().length > 0) {
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          @for (apt of listingService.currentUserFavorites(); track apt.id) {
+            <article class="flex flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xs">
+              <img
+                [src]="apt.photos[0]"
+                [alt]="apt.title"
+                (error)="onImageError($event)"
+                class="h-44 w-full object-cover"
+              />
+              <div class="flex flex-1 flex-col p-4 space-y-2">
+                <h3 class="text-base font-bold text-slate-900 line-clamp-1">{{ apt.title }}</h3>
+                <p class="text-xs text-slate-500">{{ apt.streetAddress }}</p>
+                <p class="text-sm font-semibold text-indigo-700">
+                  {{ apt.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo
+                </p>
+                <div class="mt-auto grid grid-cols-2 gap-2 pt-3 border-t border-slate-200">
+                  <a
+                    [routerLink]="['/listings', apt.id]"
+                    class="rounded border border-slate-800 bg-slate-900 px-3 py-1.5 text-center text-xs font-medium text-white hover:bg-slate-800"
+                  >
+                    View Details
+                  </a>
+                  <button
+                    type="button"
+                    (click)="removeFavorite(apt.id)"
+                    class="cursor-pointer rounded border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          No favorites saved yet. Browse the Home screen and click "Mark as Favorite".
+        </div>
+      }
+    </section>
+
+    <!-- My Sent Inquiries -->
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold text-slate-900">
+        Sent Inquiries ({{ listingService.currentUserInquiries().length }})
+      </h2>
+
+      @if (listingService.currentUserInquiries().length > 0) {
+        <div class="space-y-3">
+          @for (inq of listingService.currentUserInquiries(); track inq.id) {
+            <div class="rounded-lg border border-slate-300 bg-white p-4">
+              <div class="flex items-center justify-between gap-2">
+                <a
+                  [routerLink]="['/listings', inq.apartmentId]"
+                  class="text-sm font-bold text-indigo-600 hover:underline"
+                >
+                  {{ inq.apartmentTitle }}
+                </a>
+                <span class="text-xs text-slate-500">{{ inq.createdAt | date: 'medium' }}</span>
+              </div>
+              <p class="mt-1 text-sm text-slate-700">{{ inq.message }}</p>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          You haven't sent any inquiries yet.
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,336 @@
+<div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+  <!-- Top Hero Section: ~65% Carousel Left / ~35% Featured Listings Card Right -->
+  @if (activeFeatured(); as featured) {
+    <section aria-label="Featured apartments" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left (~65%): Carousel -->
+      <div class="relative overflow-hidden rounded-lg border border-slate-300 bg-slate-200 lg:col-span-8 min-h-[260px] sm:min-h-[340px]">
+        <img
+          [src]="featured.photos[0]"
+          [alt]="featured.title"
+          (error)="onImageError($event)"
+          class="h-full w-full max-h-[380px] object-cover"
+        />
+
+        <!-- Subtle Gradient Overlay for readability -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/70 to-transparent"></div>
+        <div class="absolute bottom-3 left-14 right-14 flex items-center justify-between text-white">
+          <div>
+            <p class="text-sm font-semibold sm:text-base">{{ featured.title }}</p>
+            <p class="text-xs text-slate-200">{{ featured.streetAddress }}</p>
+          </div>
+          <span class="rounded-md bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-900">
+            {{ featured.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo
+          </span>
+        </div>
+
+        <!-- Left Arrow -->
+        <button
+          type="button"
+          (click)="prevSlide()"
+          aria-label="Previous featured listing"
+          class="cursor-pointer absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white/90 text-xl font-bold text-slate-800 shadow hover:bg-white transition"
+        >
+          &lt;
+        </button>
+
+        <!-- Right Arrow -->
+        <button
+          type="button"
+          (click)="nextSlide()"
+          aria-label="Next featured listing"
+          class="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white/90 text-xl font-bold text-slate-800 shadow hover:bg-white transition"
+        >
+          &gt;
+        </button>
+
+        <!-- Dots -->
+        <div class="absolute top-3 right-3 flex gap-1.5">
+          @for (item of featuredList(); track item.id; let idx = $index) {
+            <button
+              type="button"
+              (click)="goToSlide(idx)"
+              [attr.aria-label]="'Show featured slide ' + (idx + 1)"
+              class="cursor-pointer h-2.5 w-2.5 rounded-full transition"
+              [class]="idx === activeSlideIndex() ? 'bg-white ring-2 ring-indigo-600' : 'bg-white/60 hover:bg-white'"
+            ></button>
+          }
+        </div>
+      </div>
+
+      <!-- Right (~35%): Featured Listings Bordered Card -->
+      <aside class="flex flex-col justify-between rounded-lg border border-slate-300 bg-white p-6 shadow-xs lg:col-span-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xl font-bold text-slate-900">Featured Listings</h2>
+            <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+              {{ featured.propertyType }}
+            </span>
+          </div>
+          <h3 class="text-base font-semibold text-slate-800">{{ featured.title }}</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            {{ featured.description }}
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1 text-xs font-medium text-slate-700">
+            <span>{{ featured.numberOfBeds }} Beds</span>
+            <span>•</span>
+            <span>{{ featured.squareFeet }} sq ft</span>
+            <span>•</span>
+            <span>{{ featured.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/{{ featured.priceMode === 'Per Month' ? 'mo' : 'mo incl. utilities' }}</span>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3 pt-4 border-t border-slate-200">
+          <a
+            [routerLink]="['/listings', featured.id]"
+            class="inline-flex items-center justify-center rounded-md border border-slate-800 bg-slate-900 px-3 py-2 text-center text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+          >
+            View Details
+          </a>
+          <button
+            type="button"
+            (click)="onToggleFavorite(featured.id)"
+            class="cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors"
+            [class]="
+              listingService.isFavorite(featured.id)
+                ? 'border-rose-600 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+            "
+          >
+            <span>{{ listingService.isFavorite(featured.id) ? '♥ Favorited' : 'Mark as Favorite' }}</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+  }
+
+  <!-- Search, Filter & Sort Bar -->
+  <section aria-label="Search and filter listings" class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs space-y-4">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 items-end">
+      <div class="lg:col-span-4">
+        <label for="search-input" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
+          Search Location or Title
+        </label>
+        <input
+          id="search-input"
+          type="text"
+          [value]="searchQuery()"
+          (input)="onSearchChange($any($event.target).value)"
+          placeholder="Search city, street, building, or keyword..."
+          class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        />
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="min-price" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
+          Min Rent ($)
+        </label>
+        <input
+          id="min-price"
+          type="number"
+          min="0"
+          [value]="minPrice() ?? ''"
+          (input)="onMinPriceChange($any($event.target).value)"
+          placeholder="0"
+          class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        />
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="max-price" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
+          Max Rent ($)
+        </label>
+        <input
+          id="max-price"
+          type="number"
+          min="0"
+          [value]="maxPrice() ?? ''"
+          (input)="onMaxPriceChange($any($event.target).value)"
+          placeholder="Any"
+          class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        />
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="sort-select" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">
+          Sort By
+        </label>
+        <select
+          id="sort-select"
+          [value]="sortBy()"
+          (change)="onSortChange($any($event.target).value)"
+          class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        >
+          <option value="newest">Newest First</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="lg:col-span-2 flex gap-2">
+        <button
+          type="button"
+          (click)="showAmenitiesFilter.update((v) => !v)"
+          class="cursor-pointer flex-1 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+        >
+          Amenities
+          @if (selectedAmenities().length > 0) {
+            <span class="ml-1 rounded-full bg-indigo-600 px-1.5 py-0.5 text-xs text-white">
+              {{ selectedAmenities().length }}
+            </span>
+          }
+        </button>
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    @if (showAmenitiesFilter()) {
+      <div class="border-t border-slate-200 pt-3">
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Filter by Amenities
+        </p>
+        <div class="flex flex-wrap gap-2">
+          @for (amenity of allAmenities; track amenity) {
+            <button
+              type="button"
+              (click)="toggleAmenityFilter(amenity)"
+              class="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+              [class]="
+                selectedAmenities().includes(amenity)
+                  ? 'border-indigo-600 bg-indigo-600 text-white'
+                  : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              "
+            >
+              {{ amenity }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- All Listings Section -->
+  <section aria-label="All apartment listings" class="space-y-5">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-slate-900">All Listings</h1>
+      <p class="text-sm text-slate-600">
+        Showing {{ paginatedApartments().length }} of {{ filteredApartments().length }} listings
+      </p>
+    </div>
+
+    @if (paginatedApartments().length > 0) {
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @for (apt of paginatedApartments(); track apt.id) {
+          <article class="flex flex-col overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xs transition hover:shadow-md">
+            <!-- Top: Large Rectangular Apartment Photo -->
+            <div class="relative h-52 w-full bg-slate-200">
+              <img
+                [src]="apt.photos[0]"
+                [alt]="apt.title"
+                (error)="onImageError($event)"
+                class="h-full w-full object-cover"
+              />
+              <span class="absolute top-3 left-3 rounded bg-slate-900/80 px-2.5 py-1 text-xs font-semibold text-white">
+                {{ apt.propertyType }}
+              </span>
+              <span class="absolute bottom-3 right-3 rounded bg-white/95 px-2.5 py-1 text-sm font-bold text-slate-900 shadow">
+                {{ apt.expectedRent | currency: 'USD' : 'symbol' : '1.0-0' }}/mo
+              </span>
+            </div>
+
+            <!-- Middle: Bold Title & Concise Snippet -->
+            <div class="flex flex-1 flex-col p-5 space-y-2">
+              <h2 class="text-lg font-bold text-slate-900 line-clamp-1">
+                {{ apt.title }}
+              </h2>
+              <p class="text-xs font-medium text-slate-500">
+                {{ apt.streetAddress }} • {{ apt.numberOfBeds }} Beds • {{ apt.squareFeet }} sq ft
+              </p>
+              <p class="text-sm text-slate-600 line-clamp-3 flex-1">
+                {{ apt.description }}
+              </p>
+
+              <!-- Bottom: Side-by-side Action Buttons -->
+              <div class="mt-4 grid grid-cols-2 gap-3 pt-3 border-t border-slate-200">
+                <a
+                  [routerLink]="['/listings', apt.id]"
+                  class="inline-flex items-center justify-center rounded-md border border-slate-800 bg-slate-900 px-3 py-2 text-center text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+                >
+                  View Details
+                </a>
+                <button
+                  type="button"
+                  (click)="onToggleFavorite(apt.id)"
+                  class="cursor-pointer inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition-colors"
+                  [class]="
+                    listingService.isFavorite(apt.id)
+                      ? 'border-rose-600 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                      : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                  "
+                >
+                  {{ listingService.isFavorite(apt.id) ? '♥ Favorited' : 'Mark as Favorite' }}
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Pagination Controls -->
+      @if (totalPages() > 1) {
+        <nav aria-label="Listings pagination" class="flex items-center justify-center gap-2 pt-4">
+          <button
+            type="button"
+            [disabled]="safeCurrentPage() === 1"
+            (click)="setPage(safeCurrentPage() - 1)"
+            class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Previous
+          </button>
+
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              (click)="setPage(page)"
+              [attr.aria-current]="page === safeCurrentPage() ? 'page' : null"
+              class="cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium transition-colors"
+              [class]="
+                page === safeCurrentPage()
+                  ? 'border-indigo-600 bg-indigo-600 text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              "
+            >
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            [disabled]="safeCurrentPage() === totalPages()"
+            (click)="setPage(safeCurrentPage() + 1)"
+            class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Next
+          </button>
+        </nav>
+      }
+    } @else {
+      <div class="rounded-lg border border-dashed border-slate-300 bg-white p-12 text-center">
+        <p class="text-base font-semibold text-slate-800">No apartments match your filters.</p>
+        <p class="mt-1 text-sm text-slate-500">Try clearing your search or widening your price range.</p>
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="cursor-pointer mt-4 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        >
+          Clear All Filters
+        </button>
+      </div>
+    }
+  </section>
+</div>
