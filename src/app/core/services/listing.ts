@@ -176,7 +176,7 @@ export class Listing {
     const user = this.auth.currentUser();
     const apt = this.getById(apartmentId);
     const trimmed = message.trim();
-    if (!user || !apt || !trimmed) return null;
+    if (!user || !apt || !trimmed || apt.ownerId === user.id) return null;
 
     const inquiry: Inquiry = {
       id: `inq-${Date.now()}`,

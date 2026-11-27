@@ -83,6 +83,9 @@ export class ListingDetail implements OnInit {
   }
 
   protected toggleInquiry(): void {
+    if (this.isOwner()) {
+      return;
+    }
     if (!this.auth.isLoggedIn()) {
       this.router.navigate(['/login'], {
         queryParams: { returnUrl: `/listings/${this.apartmentId()}` },
@@ -94,6 +97,9 @@ export class ListingDetail implements OnInit {
   }
 
   protected submitInquiry(): void {
+    if (this.isOwner()) {
+      return;
+    }
     if (this.inquiryForm.invalid) {
       this.inquiryForm.markAllAsTouched();
       return;

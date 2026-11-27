@@ -72,7 +72,7 @@ describe('Listing', () => {
     expect(listing.apartments().length).toBe(initialCount);
   });
 
-  it('should add comments, nested replies, and inquiries for authenticated users', () => {
+  it('should add comments, nested replies, and prevent inquiring on own listing', () => {
     auth.login('demo@renthub.com', 'Demo@123');
     const comment = listing.addComment('apt-1', 'Is there EV charging?');
     expect(comment).not.toBeNull();
@@ -80,7 +80,12 @@ describe('Listing', () => {
     const reply = listing.addComment('apt-1', 'Yes, Level 2 chargers in B1.', comment!.id);
     expect(reply?.parentId).toBe(comment!.id);
 
-    const inquiry = listing.sendInquiry('apt-1', 'Looking to tour this Saturday morning.');
+    // apt-1 belongs to demo@renthub.com -> self-inquiry must be blocked
+    const selfInquiry = listing.sendInquiry('apt-1', 'Trying to inquire on my own listing.');
+    expect(selfInquiry).toBeNull();
+
+    // apt-2 belongs to alex@renthub.com -> inquiry should succeed
+    const inquiry = listing.sendInquiry('apt-2', 'Looking to tour this Saturday morning.');
     expect(inquiry).not.toBeNull();
     expect(listing.currentUserInquiries().length).toBe(1);
   });

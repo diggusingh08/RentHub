@@ -100,13 +100,19 @@
           >
             {{ listingService.isFavorite(apt.id) ? '♥ Favorited' : 'Mark as Favorite' }}
           </button>
-          <button
-            type="button"
-            (click)="toggleInquiry()"
-            class="cursor-pointer rounded-md border border-indigo-600 bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
-          >
-            Send Inquiry
-          </button>
+          @if (!isOwner()) {
+            <button
+              type="button"
+              (click)="toggleInquiry()"
+              class="cursor-pointer rounded-md border border-indigo-600 bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
+            >
+              Send Inquiry
+            </button>
+          } @else {
+            <span class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600">
+              Your Listing
+            </span>
+          }
         </div>
 
         @if (inquirySent()) {

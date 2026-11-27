@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { Auth } from '../../../core/services/auth';
 import { ListingDetail } from './listing-detail';
 
 describe('ListingDetail', () => {
@@ -30,5 +31,15 @@ describe('ListingDetail', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent;
     expect(text).toContain('Skyline Crest');
     expect(text).toContain('Comments');
+    expect(text).toContain('Send Inquiry');
+  });
+
+  it('should hide Send Inquiry when the logged-in user owns the listing', async () => {
+    const auth = TestBed.inject(Auth);
+    auth.login('demo@renthub.com', 'Demo@123');
+    await fixture.whenStable();
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).not.toContain('Send Inquiry');
+    expect(text).toContain('Your Listing');
   });
 });

@@ -5,7 +5,7 @@
 ## Links & Deployment
 
 - **GitHub Repository:** https://github.com/diggusingh08/RentHub.git
-- **Vercel Live Deployment URL:** _Pending deployment (Vercel SPA config included via `vercel.json`)_
+- **Vercel Live Deployment URL:** https://renthub01.vercel.app
 
 ## Demo User Credentials
 
